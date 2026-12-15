@@ -1,0 +1,58 @@
+// 国内镜像加速：构建时使用
+//   gradle -p <repo> --init-script <repo>/mirror.init.gradle <tasks>
+// - Maven Central / 插件门户 → 阿里云镜像（腾讯云作备用）
+// - maven.neoforged.net → neoforged.forgecdn.net（区分 /releases 与 /mojang-meta）
+// CurseMaven 的四个依赖（Re-Avaritia / JEI / igleeLibrary / EvolvedMekanism）与 Mekanism
+// 已预先放进本机 mavenLocal（~/.m2/repository），见 README 说明。
+def aliyun = "https://maven.aliyun.com/repository/public"
+def aliyunPlugin = "https://maven.aliyun.com/repository/gradle-plugin"
+def tencent = "https://mirrors.cloud.tencent.com/nexus/repository/maven-public/"
+def neoforgedReleases = "https://neoforged.forgecdn.net/releases/"
+def neoforgedMojangMeta = "https://neoforged.forgecdn.net/mojang-meta/"
+
+def rewriteNeoforged = { repo ->
+    try {
+        if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+            def url = repo.url.toString()
+            if (url.contains("maven.neoforged.net")) {
+                if (url.contains("mojang-meta")) {
+                    repo.url = neoforgedMojangMeta
+                } else {
+                    repo.url = neoforgedReleases
+                }
+            }
+        }
+    } catch (Throwable ignored) {
+    }
+}
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = uri(aliyunPlugin) }
+        maven { url = uri(aliyun) }
+        maven { url = uri(neoforgedReleases) }
+    }
+}
+
+settingsEvaluated { settings ->
+    settings.pluginManagement.repositories.all(rewriteNeoforged)
+    settings.pluginManagement.repositories.whenObjectAdded(rewriteNeoforged)
+    settings.buildscript.repositories.all(rewriteNeoforged)
+    settings.buildscript.repositories.whenObjectAdded(rewriteNeoforged)
+}
+
+allprojects {
+    repositories {
+        maven { url = uri(aliyun) }
+        maven { url = uri(tencent) }
+        maven { url = uri(neoforgedReleases) }
+    }
+    buildscript.repositories.all(rewriteNeoforged)
+    buildscript.repositories.whenObjectAdded(rewriteNeoforged)
+    repositories.all(rewriteNeoforged)
+    repositories.whenObjectAdded(rewriteNeoforged)
+    afterEvaluate {
+        repositories.all(rewriteNeoforged)
+        buildscript.repositories.all(rewriteNeoforged)
+    }
+}
