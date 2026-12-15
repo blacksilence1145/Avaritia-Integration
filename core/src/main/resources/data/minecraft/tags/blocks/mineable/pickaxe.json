@@ -54,6 +54,38 @@
 			"required": false
 		},
 		{
+			"id": "avaritia_integration:absolute_neutron_collecting_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:supreme_neutron_collecting_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:cosmic_neutron_collecting_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:infinite_neutron_collecting_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:absolute_overclocked_neutron_collecting_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:supreme_quantum_neutron_collecting_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:cosmic_dense_neutron_collecting_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:infinite_multiversal_neutron_collecting_factory",
+			"required": false
+		},
+		{
 			"id": "avaritia_integration:singularity_compressor",
 			"required": false
 		},
@@ -91,6 +123,38 @@
 		},
 		{
 			"id": "avaritia_integration:creative_singularity_compressing_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:absolute_singularity_compressing_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:supreme_singularity_compressing_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:cosmic_singularity_compressing_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:infinite_singularity_compressing_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:absolute_overclocked_singularity_compressing_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:supreme_quantum_singularity_compressing_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:cosmic_dense_singularity_compressing_factory",
+			"required": false
+		},
+		{
+			"id": "avaritia_integration:infinite_multiversal_singularity_compressing_factory",
 			"required": false
 		}
 	]

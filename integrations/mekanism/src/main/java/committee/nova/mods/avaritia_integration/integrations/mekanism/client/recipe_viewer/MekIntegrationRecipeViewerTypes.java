@@ -5,6 +5,7 @@ import committee.nova.mods.avaritia_integration.integrations.mekanism.common.con
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.recipe.MekIntegrationRecipeType;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.registries.MekIntegrationBlocks;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tier.MekIntegrationTier;
 
 import net.minecraft.world.level.ItemLike;
 
@@ -26,7 +27,7 @@ public final class MekIntegrationRecipeViewerTypes {
             factories(MekIntegrationFactoryType.SINGULARITY_COMPRESSING));
 
     private static ItemLike[] factories(MekIntegrationFactoryType type) {
-        FactoryTier[] tiers = MekIntegrationUtils.getFactoryTier();
+        MekIntegrationTier[] tiers = MekIntegrationUtils.getFactoryTier();
         ItemLike[] items = new ItemLike[tiers.length];
         for (int i = 0; i < tiers.length; i++) {
             items[i] = MekIntegrationBlocks.getMekIntegrationFactory(tiers[i], type);

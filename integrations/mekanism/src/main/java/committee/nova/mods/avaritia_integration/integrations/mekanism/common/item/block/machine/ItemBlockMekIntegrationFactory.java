@@ -15,6 +15,10 @@ import mekanism.common.block.attribute.Attribute;
 import mekanism.common.item.block.ItemBlockTooltip;
 import mekanism.common.registries.MekanismDataComponents;
 import mekanism.common.tier.FactoryTier;
+import mekanism.api.tier.ITier;
+import mekanism.common.block.attribute.AttributeTier;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tier.MekIntegrationTier;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -36,8 +40,8 @@ public class ItemBlockMekIntegrationFactory extends ItemBlockTooltip<BlockMekInt
                 .component(MekanismDataComponents.SIDE_CONFIG, getSideConfig(block)));
     }
 
-    public FactoryTier getTier() {
-        return Attribute.getTier(getBlock(), FactoryTier.class);
+    public MekIntegrationTier getTier() {
+        return MekIntegrationUtils.tier(Attribute.getTier(getBlock(), ITier.class));
     }
 
     @Override

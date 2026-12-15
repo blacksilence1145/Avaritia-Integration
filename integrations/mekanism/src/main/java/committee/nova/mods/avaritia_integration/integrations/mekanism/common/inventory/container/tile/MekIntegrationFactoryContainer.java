@@ -3,6 +3,7 @@ package committee.nova.mods.avaritia_integration.integrations.mekanism.common.in
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.registries.MekIntegrationContainerTypes;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.factory.TileEntityChemicalToItemMIFactory;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.factory.TileEntityMIFactory;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
 
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.fml.ModList;
@@ -30,12 +31,6 @@ public class MekIntegrationFactoryContainer extends MekanismTileContainer<TileEn
 
     @Override
     protected int getInventoryXOffset() {
-        if (ModList.get().isLoaded("evolvedmekanism")) {
-            if (tile.tier.ordinal() >= EMFactoryTier.OVERCLOCKED.ordinal()) {
-                int index = tile.tier.ordinal() - 4;
-                return (22 * (index + 2)) - (3 * index);
-            }
-        }
-        return tile.tier == FactoryTier.ULTIMATE ? 26 : 8;
+        return MekIntegrationUtils.factoryInventoryXOffset(tile.tier);
     }
 }

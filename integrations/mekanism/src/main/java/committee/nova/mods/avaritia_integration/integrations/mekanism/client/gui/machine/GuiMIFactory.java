@@ -5,6 +5,7 @@ import committee.nova.mods.avaritia_integration.integrations.mekanism.client.rec
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.factory.TileEntityChemicalToItemMIFactory;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.factory.TileEntityItemToItemMIFactory;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.factory.TileEntityMIFactory;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -34,24 +35,16 @@ public class GuiMIFactory extends
         super(container, inv, title);
         if (tile instanceof TileEntityChemicalToItemMIFactory<?>) imageHeight += 13;
         inventoryLabelY = tile instanceof TileEntityChemicalToItemMIFactory<?> ? 88 : 75;
-        if (tile.tier == FactoryTier.ULTIMATE) {
+        if (tile.tier.is(FactoryTier.ULTIMATE)) {
             imageWidth += 34;
             inventoryLabelX = 26;
         }
-        if (isEMLoadAndTierOrdinalAboveOverLocked()) {
-            int index = tile.tier.ordinal() - 4;
-            imageWidth += (36 * (index + 2)) + (2 * index);
-            inventoryLabelX = (22 * (index + 2)) - (3 * index);
+        if (tile.tier.processes() > 9) {
+            imageWidth = MekIntegrationUtils.factoryGuiWidth(tile.tier);
+            inventoryLabelX = MekIntegrationUtils.factoryInventoryXOffset(tile.tier);
         }
         titleLabelY = 4;
         dynamicSlots = true;
-    }
-
-    private boolean isEMLoadAndTierOrdinalAboveOverLocked() {
-        if (ModList.get().isLoaded("evolvedmekanism")) {
-            return tile.tier.ordinal() >= EMFactoryTier.OVERCLOCKED.ordinal();
-        }
-        return false;
     }
 
     @Override
@@ -67,7 +60,7 @@ public class GuiMIFactory extends
         addRenderableWidget(new GuiEnergyTab(this, tile.getEnergyContainer(), (LongSupplier) tile::getLastUsage));
 
         if (tile instanceof TileEntityChemicalToItemMIFactory<?> factory) {
-            for (int i = 0; i < tile.tier.processes; i++) {
+            for (int i = 0; i < tile.tier.processes(); i++) {
                 int index = i;
                 addRenderableWidget(new GuiChemicalGauge(() -> factory.inputGasTanks.get(index),
                         () -> factory.getChemicalTanks(null), GaugeType.SMALL, this, factory.getXPos(index) - 1, 13))
@@ -76,7 +69,7 @@ public class GuiMIFactory extends
             }
         }
 
-        for (int i = 0; i < tile.tier.processes; i++) {
+        for (int i = 0; i < tile.tier.processes(); i++) {
             int cacheIndex = i;
             GuiProgress progress = addRenderableWidget(
                     new GuiProgress(() -> tile.getScaledProgress(1, cacheIndex), ProgressType.DOWN, this,

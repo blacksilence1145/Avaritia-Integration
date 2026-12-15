@@ -1,0 +1,41 @@
+{
+	"neoforge:conditions": [
+		{
+			"type": "neoforge:mod_loaded",
+			"modid": "mekanism"
+		},
+		{
+			"type": "neoforge:mod_loaded",
+			"modid": "emextras"
+		}
+	],
+	"type": "mekanism:mek_data",
+	"key": {
+		"A": {
+			"tag": "mekanism_extras:alloys/radiance"
+		},
+		"C": {
+			"tag": "c:circuits/absolute_overclocked"
+		},
+		"T": {
+			"tag": "evolvedmekanism:alloys/hypercharged"
+		},
+		"X": {
+			"item": "mekanism:steel_casing"
+		},
+		"P": {
+			"item": "avaritia_integration:absolute_singularity_compressing_factory"
+		},
+		"Q": {
+			"item": "avaritia_integration:overclocked_singularity_compressing_factory"
+		}
+	},
+	"pattern": [
+		"ACT",
+		"PXQ",
+		"TCA"
+	],
+	"result": {
+		"id": "avaritia_integration:absolute_overclocked_singularity_compressing_factory"
+	}
+}

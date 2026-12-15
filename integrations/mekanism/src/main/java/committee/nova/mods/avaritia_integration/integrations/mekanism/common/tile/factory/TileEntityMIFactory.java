@@ -51,6 +51,10 @@ import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.recipe.lookup.IRecipeLookupHandler;
 import mekanism.common.recipe.lookup.monitor.FactoryRecipeCacheLookupMonitor;
 import mekanism.common.tier.FactoryTier;
+import mekanism.api.tier.ITier;
+import mekanism.common.block.attribute.AttributeTier;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tier.MekIntegrationTier;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
 import mekanism.common.tile.component.ITileComponent;
 import mekanism.common.tile.prefab.TileEntityConfigurableMachine;
 import mekanism.common.tile.prefab.TileEntityRecipeMachine;
@@ -80,7 +84,7 @@ public abstract class TileEntityMIFactory<RECIPE extends MekanismRecipe<?>> exte
     /**
      * This Factory's tier.
      */
-    public FactoryTier tier;
+    public MekIntegrationTier tier;
     /**
      * An int[] used to track all current operations' progress.
      */
@@ -122,15 +126,15 @@ public abstract class TileEntityMIFactory<RECIPE extends MekanismRecipe<?>> exte
 
         configComponent.setupInputConfig(TransmissionType.ENERGY, energyContainer);
 
-        progress = new int[tier.processes];
-        activeStates = new boolean[tier.processes];
-        recheckAllRecipeErrors = new BooleanSupplier[tier.processes];
+        progress = new int[tier.processes()];
+        activeStates = new boolean[tier.processes()];
+        recheckAllRecipeErrors = new BooleanSupplier[tier.processes()];
         for (int i = 0; i < recheckAllRecipeErrors.length; i++) {
             // Note: We store one per slot so that we can recheck the different slots at different times to reduce the
             // load on the server
             recheckAllRecipeErrors[i] = TileEntityRecipeMachine.shouldRecheckAllErrors(this);
         }
-        errorTracker = new ErrorTracker(errorTypes, globalErrorTypes, tier.processes);
+        errorTracker = new ErrorTracker(errorTypes, globalErrorTypes, tier.processes());
     }
 
     /**
@@ -151,9 +155,9 @@ public abstract class TileEntityMIFactory<RECIPE extends MekanismRecipe<?>> exte
     @Override
     protected void presetVariables() {
         super.presetVariables();
-        tier = Attribute.getTier(getBlockHolder(), FactoryTier.class);
+        tier = MekIntegrationUtils.tier(Attribute.getTier(getBlockHolder(), ITier.class));
         Runnable setSortingNeeded = () -> sortingNeeded = true;
-        recipeCacheLookupMonitors = new FactoryRecipeCacheLookupMonitor[tier.processes];
+        recipeCacheLookupMonitors = new FactoryRecipeCacheLookupMonitor[tier.processes()];
         for (int i = 0; i < recipeCacheLookupMonitors.length; i++) {
             recipeCacheLookupMonitors[i] = new FactoryRecipeCacheLookupMonitor<>(this, i, setSortingNeeded);
         }
@@ -202,9 +206,9 @@ public abstract class TileEntityMIFactory<RECIPE extends MekanismRecipe<?>> exte
                                         IContentsListener updateSortingListener);
 
     public int getXPos(int index) {
-        int baseX = tier == FactoryTier.BASIC ? 55 :
-                tier == FactoryTier.ADVANCED ? 35 : tier == FactoryTier.ELITE ? 29 : 27;
-        int baseXMult = tier == FactoryTier.BASIC ? 38 : tier == FactoryTier.ADVANCED ? 26 : 19;
+        int baseX = tier.is(FactoryTier.BASIC) ? 55 :
+                tier.is(FactoryTier.ADVANCED) ? 35 : tier.is(FactoryTier.ELITE) ? 29 : 27;
+        int baseXMult = tier.is(FactoryTier.BASIC) ? 38 : tier.is(FactoryTier.ADVANCED) ? 26 : 19;
         return baseX + (index * baseXMult);
     }
 
@@ -331,10 +335,10 @@ public abstract class TileEntityMIFactory<RECIPE extends MekanismRecipe<?>> exte
         super.loadAdditional(nbt, provider);
         if (nbt.contains(SerializationConstants.PROGRESS, Tag.TAG_INT_ARRAY)) {
             int[] savedProgress = nbt.getIntArray(SerializationConstants.PROGRESS);
-            if (tier.processes != savedProgress.length) {
+            if (tier.processes() != savedProgress.length) {
                 Arrays.fill(progress, 0);
             }
-            for (int i = 0; i < tier.processes && i < savedProgress.length; i++) {
+            for (int i = 0; i < tier.processes() && i < savedProgress.length; i++) {
                 progress[i] = savedProgress[i];
             }
         }
@@ -379,7 +383,7 @@ public abstract class TileEntityMIFactory<RECIPE extends MekanismRecipe<?>> exte
             return true;
         }
         // Then check other factory tiers
-        for (FactoryTier factoryTier : EnumUtils.FACTORY_TIERS) {
+        for (MekIntegrationTier factoryTier : MekIntegrationUtils.getFactoryTier()) {
             if (factoryTier != tier &&
                     MekIntegrationBlocks.getMekIntegrationFactory(factoryTier, type).value() == blockType) {
                 return true;

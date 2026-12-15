@@ -11,6 +11,7 @@ import committee.nova.mods.avaritia_integration.integrations.mekanism.common.til
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.machine.TileEntitySingularityCompressor;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationEnumUtils;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tier.MekIntegrationTier;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
@@ -23,7 +24,7 @@ public class MekIntegrationBlockTypes {
 
     private MekIntegrationBlockTypes() {}
 
-    private static final Table<FactoryTier, MekIntegrationFactoryType, MekIntegrationFactory<?>> FACTORIES = HashBasedTable
+    private static final Table<MekIntegrationTier, MekIntegrationFactoryType, MekIntegrationFactory<?>> FACTORIES = HashBasedTable
             .create();
 
     // Neutron Collector
@@ -50,7 +51,7 @@ public class MekIntegrationBlockTypes {
             .build();
 
     static {
-        for (FactoryTier tier : MekIntegrationUtils.getFactoryTier()) {
+        for (MekIntegrationTier tier : MekIntegrationUtils.getFactoryTier()) {
             for (MekIntegrationFactoryType type : MekIntegrationEnumUtils.FACTORY_TYPES) {
                 FACTORIES.put(tier, type,
                         MekIntegrationFactoryBuilder
@@ -61,7 +62,7 @@ public class MekIntegrationBlockTypes {
         }
     }
 
-    public static MekIntegrationFactory<?> getFactory(FactoryTier tier, MekIntegrationFactoryType type) {
+    public static MekIntegrationFactory<?> getFactory(MekIntegrationTier tier, MekIntegrationFactoryType type) {
         return FACTORIES.get(tier, type);
     }
 }

@@ -1,0 +1,41 @@
+{
+	"neoforge:conditions": [
+		{
+			"type": "neoforge:mod_loaded",
+			"modid": "mekanism"
+		},
+		{
+			"type": "neoforge:mod_loaded",
+			"modid": "emextras"
+		}
+	],
+	"type": "mekanism:mek_data",
+	"key": {
+		"A": {
+			"tag": "mekanism_extras:alloys/spectrum"
+		},
+		"C": {
+			"tag": "c:circuits/infinite_multiversal"
+		},
+		"T": {
+			"tag": "evolvedmekanism:alloys/exoversal"
+		},
+		"X": {
+			"item": "mekanism:steel_casing"
+		},
+		"P": {
+			"item": "avaritia_integration:infinite_neutron_collecting_factory"
+		},
+		"Q": {
+			"item": "avaritia_integration:multiversal_neutron_collecting_factory"
+		}
+	},
+	"pattern": [
+		"ACT",
+		"PXQ",
+		"TCA"
+	],
+	"result": {
+		"id": "avaritia_integration:infinite_multiversal_neutron_collecting_factory"
+	}
+}

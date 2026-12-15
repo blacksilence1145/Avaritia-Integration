@@ -8,6 +8,7 @@ import committee.nova.mods.avaritia_integration.integrations.mekanism.common.til
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.machine.TileEntityNeutronCollector;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.machine.TileEntitySingularityCompressor;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tier.MekIntegrationTier;
 
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
@@ -23,11 +24,11 @@ public class MekIntegrationTileEntityTypes {
     public static final TileEntityTypeDeferredRegister TILE_ENTITY_TYPES = new TileEntityTypeDeferredRegister(
             AvaritiaIntegration.MOD_ID);
 
-    private static final Table<FactoryTier, MekIntegrationFactoryType, TileEntityTypeRegistryObject<? extends TileEntityMIFactory<?>>> FACTORIES = HashBasedTable
+    private static final Table<MekIntegrationTier, MekIntegrationFactoryType, TileEntityTypeRegistryObject<? extends TileEntityMIFactory<?>>> FACTORIES = HashBasedTable
             .create();
 
     static {
-        for (FactoryTier tier : MekIntegrationUtils.getFactoryTier()) {
+        for (MekIntegrationTier tier : MekIntegrationUtils.getFactoryTier()) {
             FACTORIES.put(tier, MekIntegrationFactoryType.NEUTRON_COLLECTING, TILE_ENTITY_TYPES
                     .mekBuilder(
                             MekIntegrationBlocks.getMekIntegrationFactory(tier,
@@ -54,7 +55,7 @@ public class MekIntegrationTileEntityTypes {
             .mekBuilder(MekIntegrationBlocks.SINGULARITY_COMPRESSOR, TileEntitySingularityCompressor::new)
             .serverTicker(TileEntityMekanism::tickServer).clientTicker(TileEntityMekanism::tickClient).build();
 
-    public static TileEntityTypeRegistryObject<? extends TileEntityMIFactory<?>> getFactoryTile(FactoryTier tier,
+    public static TileEntityTypeRegistryObject<? extends TileEntityMIFactory<?>> getFactoryTile(MekIntegrationTier tier,
                                                                                                 MekIntegrationFactoryType type) {
         return FACTORIES.get(tier, type);
     }

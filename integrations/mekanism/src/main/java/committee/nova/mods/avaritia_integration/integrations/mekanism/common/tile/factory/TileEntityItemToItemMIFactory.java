@@ -59,10 +59,10 @@ public abstract class TileEntityItemToItemMIFactory<RECIPE extends MekanismRecip
     @Override
     protected void addSlots(InventorySlotHelper builder, IContentsListener listener,
                             IContentsListener updateSortingListener) {
-        itemInputHandlers = new IInputHandler[tier.processes];
-        itemOutputHandlers = new IOutputHandler[tier.processes];
-        processInfoSlots = new ProcessInfo[tier.processes];
-        for (int i = 0; i < tier.processes; i++) {
+        itemInputHandlers = new IInputHandler[tier.processes()];
+        itemOutputHandlers = new IOutputHandler[tier.processes()];
+        processInfoSlots = new ProcessInfo[tier.processes()];
+        for (int i = 0; i < tier.processes(); i++) {
             OutputInventorySlot outputSlot = OutputInventorySlot.at(updateSortingListener, getXPos(i), 57);
             // Note: As we are an item factory that has comparator's based on items we can just use the monitor as a
             // listener directly

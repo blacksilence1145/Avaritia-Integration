@@ -13,6 +13,7 @@ import committee.nova.mods.avaritia_integration.integrations.mekanism.common.til
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.machine.TileEntitySingularityCompressor;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationEnumUtils;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tier.MekIntegrationTier;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -45,12 +46,12 @@ public class MekIntegrationBlocks {
 
     public static final BlockDeferredRegister BLOCKS = new BlockDeferredRegister(AvaritiaIntegration.MOD_ID);
 
-    private static final Table<FactoryTier, MekIntegrationFactoryType, BlockRegistryObject<BlockMekIntegrationFactory<?>, ItemBlockMekIntegrationFactory>> FACTORIES = HashBasedTable
+    private static final Table<MekIntegrationTier, MekIntegrationFactoryType, BlockRegistryObject<BlockMekIntegrationFactory<?>, ItemBlockMekIntegrationFactory>> FACTORIES = HashBasedTable
             .create();
 
     static {
         // factories
-        for (FactoryTier tier : MekIntegrationUtils.getFactoryTier()) {
+        for (MekIntegrationTier tier : MekIntegrationUtils.getFactoryTier()) {
             for (MekIntegrationFactoryType type : MekIntegrationEnumUtils.FACTORY_TYPES) {
                 FACTORIES.put(tier, type, registerFactory(MekIntegrationBlockTypes.getFactory(tier, type)));
             }
@@ -83,8 +84,8 @@ public class MekIntegrationBlocks {
 
     private static <
             TILE extends TileEntityMIFactory<?>> BlockRegistryObject<BlockMekIntegrationFactory<?>, ItemBlockMekIntegrationFactory> registerFactory(MekIntegrationFactory<TILE> type) {
-        FactoryTier factoryTier = (FactoryTier) type.get(AttributeTier.class).tier();
-        int processes = factoryTier.processes;
+        MekIntegrationTier factoryTier = (MekIntegrationTier) type.get(AttributeTier.class).tier();
+        int processes = factoryTier.processes();
         Supplier<BlockMekIntegrationFactory<?>> blockSupplier = () -> new BlockMekIntegrationFactory<>(type);
         return MekIntegrationBlocks
                 .<BlockMekIntegrationFactory<?>, ItemBlockMekIntegrationFactory>registerTieredBlock(type,
@@ -120,7 +121,7 @@ public class MekIntegrationBlocks {
             ITEM extends BlockItem> BlockRegistryObject<BLOCK, ITEM> registerTieredBlock(ITier tier, String suffix,
                                                                                          Supplier<? extends BLOCK> blockSupplier,
                                                                                          java.util.function.BiFunction<BLOCK, Item.Properties, ITEM> itemCreator) {
-        return BLOCKS.register(tier.getBaseTier().getLowerName() + suffix, blockSupplier, itemCreator);
+        return BLOCKS.register(MekIntegrationUtils.tierName(tier) + suffix, blockSupplier, itemCreator);
     }
 
     /**
@@ -131,7 +132,7 @@ public class MekIntegrationBlocks {
      *
      * @return factory with defined tier and recipe type
      */
-    public static BlockRegistryObject<BlockMekIntegrationFactory<?>, ItemBlockMekIntegrationFactory> getMekIntegrationFactory(@NotNull FactoryTier tier,
+    public static BlockRegistryObject<BlockMekIntegrationFactory<?>, ItemBlockMekIntegrationFactory> getMekIntegrationFactory(@NotNull MekIntegrationTier tier,
                                                                                                                               @NotNull MekIntegrationFactoryType type) {
         return FACTORIES.get(tier, type);
     }

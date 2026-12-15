@@ -5,6 +5,7 @@ import committee.nova.mods.avaritia_integration.integrations.mekanism.common.reg
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.registries.MekIntegrationContainerTypes;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tile.factory.TileEntityMIFactory;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.tier.MekIntegrationTier;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -36,25 +37,25 @@ public class MekIntegrationFactory<TILE extends TileEntityMIFactory<?>> extends 
 
     public MekIntegrationFactory(Supplier<TileEntityTypeRegistryObject<TILE>> tileEntityRegistrar,
                                  Supplier<ContainerTypeRegistryObject<? extends MekanismContainer>> containerRegistrar,
-                                 MekIntegrationFactoryMachine<?> origMachine, FactoryTier tier) {
+                                 MekIntegrationFactoryMachine<?> origMachine, MekIntegrationTier tier) {
         super(tileEntityRegistrar, MekanismLang.DESCRIPTION_FACTORY, origMachine.getMekIntegrationFactoryType());
         this.origMachine = origMachine;
         setMachineData(tier);
         add(new AttributeGui(containerRegistrar, null), new AttributeTier<>(tier));
 
-        FactoryTier nextTier = MekIntegrationUtils.nextFactoryTier(tier);
+        MekIntegrationTier nextTier = MekIntegrationUtils.nextFactoryTier(tier);
         if (nextTier != null) {
             add(new AttributeUpgradeable(() -> MekIntegrationBlocks.getMekIntegrationFactory(nextTier,
                     origMachine.getMekIntegrationFactoryType())));
         }
     }
 
-    private void setMachineData(FactoryTier tier) {
+    private void setMachineData(MekIntegrationTier tier) {
         setFrom(origMachine, AttributeSound.class, AttributeMekIntegrationFactoryType.class,
                 AttributeUpgradeSupport.class);
         AttributeEnergy origEnergy = origMachine.get(AttributeEnergy.class);
         add(new AttributeEnergy(origEnergy::getUsage, () -> MathUtils
-                .multiplyClamped(Math.max(origEnergy.getConfigStorage() / 2, origEnergy.getUsage()), tier.processes)));
+                .multiplyClamped(Math.max(origEnergy.getConfigStorage() / 2, origEnergy.getUsage()), tier.processes())));
     }
 
     public static class MekIntegrationFactoryBuilder<FACTORY extends MekIntegrationFactory<TILE>,
@@ -69,7 +70,7 @@ public class MekIntegrationFactory<TILE extends TileEntityMIFactory<?>> extends 
         public static <
                 TILE extends TileEntityMIFactory<?>> MekIntegrationFactoryBuilder<MekIntegrationFactory<TILE>, TILE, ?> createMekIntegrationFactory(Supplier<?> tileEntityRegistrar,
                                                                                                                                                     MekIntegrationFactoryType type,
-                                                                                                                                                    FactoryTier tier) {
+                                                                                                                                                    MekIntegrationTier tier) {
             // this is dirty but unfortunately necessary for things to play right
             MekIntegrationFactoryBuilder<MekIntegrationFactory<TILE>, TILE, ?> builder = new MekIntegrationFactoryBuilder<>(
                     new MekIntegrationFactory<>((Supplier<TileEntityTypeRegistryObject<TILE>>) tileEntityRegistrar,

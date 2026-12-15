@@ -2,6 +2,7 @@ package committee.nova.mods.avaritia_integration.integrations.mekanism.common.co
 
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.block.attribute.AttributeMekIntegrationFactoryType;
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.registries.MekIntegrationBlocks;
+import committee.nova.mods.avaritia_integration.integrations.mekanism.common.util.MekIntegrationUtils;
 
 import mekanism.api.text.ILangEntry;
 import mekanism.common.block.attribute.AttributeUpgradeable;
@@ -19,7 +20,7 @@ public class MekIntegrationFactoryMachine<TILE extends TileEntityMekanism> exten
                                         ILangEntry description, MekIntegrationFactoryType factoryType) {
         super(tileEntityRegistrar, description);
         add(new AttributeMekIntegrationFactoryType(factoryType), new AttributeUpgradeable(() -> MekIntegrationBlocks
-                .getMekIntegrationFactory(FactoryTier.BASIC, getMekIntegrationFactoryType())));
+                .getMekIntegrationFactory(MekIntegrationUtils.basicTier(), getMekIntegrationFactoryType())));
     }
 
     public MekIntegrationFactoryType getMekIntegrationFactoryType() {

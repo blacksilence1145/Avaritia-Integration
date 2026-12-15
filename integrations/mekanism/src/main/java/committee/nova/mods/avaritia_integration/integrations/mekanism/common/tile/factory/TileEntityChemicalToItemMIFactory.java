@@ -61,8 +61,8 @@ public abstract class TileEntityChemicalToItemMIFactory<RECIPE extends MekanismR
         super(blockProvider, pos, state, errorTypes, globalErrorTypes);
         inputGasTanks = new ArrayList<>();
 
-        processInfoSlots = new GasToItemProcessInfo[tier.processes];
-        for (int i = 0; i < tier.processes; i++) {
+        processInfoSlots = new GasToItemProcessInfo[tier.processes()];
+        for (int i = 0; i < tier.processes(); i++) {
             processInfoSlots[i] = new GasToItemProcessInfo(i, inputTank[i], outputSlot[i]);
         }
 
@@ -90,12 +90,12 @@ public abstract class TileEntityChemicalToItemMIFactory<RECIPE extends MekanismR
     @Override
     protected void addGasTanks(ChemicalTankHelper builder, IContentsListener listener,
                                IContentsListener updateSortingListener) {
-        inputTank = new IChemicalTank[tier.processes];
-        gasInputHandlers = new IInputHandler[tier.processes];
-        processInfoSlots = new GasToItemProcessInfo[tier.processes];
-        for (int i = 0; i < tier.processes; i++) {
+        inputTank = new IChemicalTank[tier.processes()];
+        gasInputHandlers = new IInputHandler[tier.processes()];
+        processInfoSlots = new GasToItemProcessInfo[tier.processes()];
+        for (int i = 0; i < tier.processes(); i++) {
             int index = i;
-            inputTank[i] = BasicChemicalTank.createModern(MAX_CHEMICAL * tier.processes,
+            inputTank[i] = BasicChemicalTank.createModern(MAX_CHEMICAL * tier.processes(),
                     (stack, automationType) -> automationType != AutomationType.EXTERNAL ||
                             (stack.has(ChemicalAttributes.Radiation.class) &&
                                     IRadiationManager.INSTANCE.isRadiationEnabled()),
@@ -112,9 +112,9 @@ public abstract class TileEntityChemicalToItemMIFactory<RECIPE extends MekanismR
     @Override
     protected void addSlots(InventorySlotHelper builder, IContentsListener listener,
                             IContentsListener updateSortingListener) {
-        outputSlot = new OutputInventorySlot[tier.processes];
-        itemOutputHandlers = new IOutputHandler[tier.processes];
-        for (int i = 0; i < tier.processes; i++) {
+        outputSlot = new OutputInventorySlot[tier.processes()];
+        itemOutputHandlers = new IOutputHandler[tier.processes()];
+        for (int i = 0; i < tier.processes(); i++) {
             outputSlot[i] = OutputInventorySlot.at(recipeCacheLookupMonitors[i], getXPos(i), 70);
             int index = i;
             builder.addSlot(outputSlot[i]).tracksWarnings(slot -> slot.warning(WarningType.NO_SPACE_IN_OUTPUT,
