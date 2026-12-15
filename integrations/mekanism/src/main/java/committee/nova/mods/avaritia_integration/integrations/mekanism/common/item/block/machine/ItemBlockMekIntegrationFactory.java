@@ -4,6 +4,7 @@ import committee.nova.mods.avaritia_integration.integrations.mekanism.common.blo
 import committee.nova.mods.avaritia_integration.integrations.mekanism.common.block.prefab.BlockMekIntegrationFactoryMachine.BlockMekIntegrationFactory;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -42,6 +43,18 @@ public class ItemBlockMekIntegrationFactory extends ItemBlockTooltip<BlockMekInt
 
     public MekIntegrationTier getTier() {
         return MekIntegrationUtils.tier(Attribute.getTier(getBlock(), ITier.class));
+    }
+
+    /**
+     * 父类 {@code ItemBlockMekanism#getName} 用 {@code ITier#getBaseTier().getColor()} 给名字染色；
+     * MEKE/EME 等级没有 BaseTier（null），会 NPE。这里改用统一的 tier.color()，Mek/EM 结果与原版一致。
+     */
+    @Override
+    public Component getName(@NotNull ItemStack stack) {
+        Component name = getBlock().getName();
+        MekIntegrationTier tier = getTier();
+        TextColor color = tier == null ? null : tier.color();
+        return color == null ? name : name.copy().withStyle(style -> style.withColor(color));
     }
 
     @Override

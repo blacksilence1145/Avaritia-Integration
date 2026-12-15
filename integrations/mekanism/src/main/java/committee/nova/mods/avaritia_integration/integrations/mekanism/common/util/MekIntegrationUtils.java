@@ -11,6 +11,7 @@ import mekanism.api.tier.BaseTier;
 import mekanism.api.tier.ITier;
 import mekanism.common.tier.FactoryTier;
 import mekanism.common.util.EnumUtils;
+import net.minecraft.network.chat.TextColor;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -122,7 +123,30 @@ public class MekIntegrationUtils {
         }
         BaseTier base = tier.getBaseTier();
         String name = base != null ? base.getLowerName() : tier.name().toLowerCase(Locale.ROOT);
-        list.add(new MekIntegrationTier(family, tier, name, tier.processes, base));
+        TextColor color = base != null ? base.getColor() : null;
+        list.add(new MekIntegrationTier(family, tier, name, tier.processes, base, color));
+    }
+
+    /** 反射取 MEKE/EME 等级颜色：ExtraFactoryTier#getAdvanceTier().getColor() / EMExtraFactoryTier#getEMExtraTier().getColor()。 */
+    private static TextColor tierColor(Object tier) {
+        try {
+            Object advanced = null;
+            for (String method : new String[]{"getAdvanceTier", "getEMExtraTier"}) {
+                try {
+                    advanced = tier.getClass().getMethod(method).invoke(tier);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+            if (advanced != null) {
+                Object color = advanced.getClass().getMethod("getColor").invoke(advanced);
+                if (color instanceof TextColor textColor) {
+                    return textColor;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     private static void addReflective(List<MekIntegrationTier> list, Set<Object> seen, String className, Family family) {
@@ -135,7 +159,7 @@ public class MekIntegrationUtils {
                     continue;
                 }
                 String name = ((Enum<?>) value).name().toLowerCase(Locale.ROOT);
-                list.add(new MekIntegrationTier(family, value, name, processesField.getInt(value), null));
+                list.add(new MekIntegrationTier(family, value, name, processesField.getInt(value), null, tierColor(value)));
             }
         } catch (Throwable ignored) {
             // 对应模组不存在或等级结构不同：跳过

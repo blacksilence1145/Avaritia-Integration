@@ -2,6 +2,7 @@ package committee.nova.mods.avaritia_integration.integrations.mekanism.common.ti
 
 import mekanism.api.tier.BaseTier;
 import mekanism.api.tier.ITier;
+import net.minecraft.network.chat.TextColor;
 
 /**
  * 统一的工厂等级包装，把四种来源的等级收敛成一个类型：
@@ -30,13 +31,15 @@ public final class MekIntegrationTier implements ITier {
     private final String name;
     private final int processes;
     private final BaseTier baseTier;
+    private final TextColor color;
 
-    public MekIntegrationTier(Family family, Object raw, String name, int processes, BaseTier baseTier) {
+    public MekIntegrationTier(Family family, Object raw, String name, int processes, BaseTier baseTier, TextColor color) {
         this.family = family;
         this.raw = raw;
         this.name = name;
         this.processes = processes;
         this.baseTier = baseTier;
+        this.color = color;
     }
 
     public Family family() {
@@ -61,6 +64,11 @@ public final class MekIntegrationTier implements ITier {
     @Override
     public BaseTier getBaseTier() {
         return baseTier;
+    }
+
+    /** 名字染色用颜色（Mek/EM 来自 BaseTier，MEKE/EME 反射取各自 AdvancedTier/EMExtraTier 的 getColor）。 */
+    public TextColor color() {
+        return color;
     }
 
     /** 是否就是某个 Mek FactoryTier（BASIC/ADVANCED/ELITE/ULTIMATE 或 EM 注入的等级）。 */
